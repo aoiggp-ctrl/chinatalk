@@ -44,20 +44,24 @@ public class MainActivity extends Activity {
         if (tts == null) return;
         Set<Voice> voices = tts.getVoices();
         if (voices != null && !"default".equals(voiceGender)) {
-            String[] keys = "female".equals(voiceGender)
-                    ? new String[]{"female", "woman", "女"}
-                    : new String[]{"male", "man", "男"};
+            // Samsung Mandarin voice packs are labelled Voice 1 (female) and Voice 2 (male).
+            // Prefer engine voice identifiers if the installed Samsung TTS exposes them.
+            String wanted = "female".equals(voiceGender) ? "voice1" : "voice2";
             for (Voice voice : voices) {
-                if (voice.getLocale() == null || !voice.getLocale().getLanguage().equals("zh")) continue;
-                String name = voice.getName().toLowerCase(Locale.ROOT);
-                for (String key : keys) {
-                    if (name.contains(key)) {
-                        if (tts.setVoice(voice) == TextToSpeech.SUCCESS) return;
+                Locale locale = voice.getLocale();
+                if (locale == null || !"zh".equals(locale.getLanguage())) continue;
+                String name = voice.getName().toLowerCase(Locale.ROOT).replace("_", "").replace("-", "");
+                if (name.contains(wanted) || name.contains("female".equals(voiceGender) ? "female" : "male")) {
+                    if (tts.setVoice(voice) == TextToSpeech.SUCCESS) {
+                        tts.setPitch(1.0f);
+                        return;
                     }
                 }
             }
         }
-        tts.setPitch("female".equals(voiceGender) ? 1.12f : "male".equals(voiceGender) ? 0.88f : 1.0f);
+        // Samsung voice packs are selected by the engine's own setting screen on some versions.
+        // Do not misrepresent pitch-shifted speech as a genuine gender voice.
+        tts.setPitch(1.0f);
     }
     @Override public void onDestroy() {
         if (tts != null) { tts.stop(); tts.shutdown(); }
