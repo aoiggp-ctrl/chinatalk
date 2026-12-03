@@ -3,7 +3,7 @@ name: Build China Talk APK
 on:
   workflow_dispatch:
   push:
-    branches: [ main, master, china-icon ]
+    branches: [ main, master, china-icon, china-recovery-20261203 ]
 
 permissions:
   contents: read
