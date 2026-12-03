@@ -123,7 +123,7 @@ public class MainActivity extends Activity {
                 refreshVoiceList();
                 Voice active = tts.getVoice();
                 result.put("activeVoice", active == null ? "" : active.getName());
-                result.put("activeLocale", active == null ? "" : active.getLocale().toString());
+                result.put("activeLocale", active == null || active.getLocale() == null ? "" : active.getLocale().toString());
                 for (Voice voice : chineseVoices) {
                     JSONObject item = new JSONObject();
                     item.put("name", voice.getName());
@@ -131,7 +131,8 @@ public class MainActivity extends Activity {
                     item.put("quality", voice.getQuality());
                     item.put("latency", voice.getLatency());
                     item.put("networkRequired", voice.isNetworkConnectionRequired());
-                    item.put("features", new JSONArray(voice.getFeatures()));
+                    Set<String> features = voice.getFeatures();
+                    item.put("features", features == null ? new JSONArray() : new JSONArray(features));
                     list.put(item);
                 }
             } else {
