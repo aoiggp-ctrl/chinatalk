@@ -25,7 +25,7 @@ main{padding:0 16px 190px}.count{font-weight:700;margin:18px 4px 14px;font-size:
 <button class="tab" data-tab="recent" onclick="setTab('recent',this)"><b>◷</b>최근</button>
 <button class="tab" onclick="openCustom()"><b>＋</b>내 문장</button>
 </nav>
-<div class="modal" id="settingsModal"><div class="dialog"><h2>음성 설정</h2><label for="voiceGender">중국어 음성</label><select id="voiceGender"><option value="female">여성 음성</option><option value="male">남성 음성</option></select><p class="sub">원하는 음성을 선택한 뒤 적용해 주세요.</p><div id="voiceStatus" class="voice-status">삼성 TTS 음성 목록 확인 중</div><button onclick="saveVoice()">적용</button><button class="cancel" onclick="closeSettings()">닫기</button></div></div>
+<div class="modal" id="settingsModal"><div class="dialog"><h2>음성 설정</h2><label for="voiceGender">중국어 음성</label><select id="voiceGender"><option value="female">여성 음성</option><option value="male">남성 음성</option></select><p class="sub">원하는 음성을 선택한 뒤 적용해 주세요.</p><div id="voiceStatus" class="voice-status" style="display:none"></div><button onclick="saveVoice()">적용</button><button class="cancel" onclick="closeSettings()">닫기</button></div></div>
 <div class="modal" id="modal"><div class="dialog"><h2>내 문장 추가</h2>
 <select id="newcat"><option>기본 회화</option><option>공항</option><option>택시</option><option>호텔</option><option>식당</option><option>쇼핑</option><option>길찾기</option><option>교통</option><option>긴급</option></select>
 <input id="newko" placeholder="한국어 문장"><input id="newzh" placeholder="중국어 간체"><input id="newpron" placeholder="한국어식 발음(선택)">
