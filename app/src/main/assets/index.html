@@ -25,7 +25,7 @@ main{padding:0 16px 190px}.count{font-weight:700;margin:18px 4px 14px;font-size:
 <button class="tab" data-tab="recent" onclick="setTab('recent',this)"><b>◷</b>최근</button>
 <button class="tab" onclick="openCustom()"><b>＋</b>내 문장</button>
 </nav>
-<div class="modal" id="settingsModal"><div class="dialog"><h2>음성 설정</h2><label for="voiceGender">사용할 음성</label><select id="voiceGender"><option value="default">기본 음성</option><option value="female">여성 음성</option><option value="male">남성 음성</option></select><p class="sub">음성 후보를 하나씩 테스트한 뒤 실제 들리는 성별에 맞춰 지정해 주세요. 지정한 음성은 이 기기에 저장됩니다.</p><div id="voiceMapping" class="voice-status"></div><button onclick="saveVoice()">적용</button><button class="cancel" onclick="closeSettings()">닫기</button><div class="voice-list"><strong>삼성 TTS 중국어 음성 목록</strong><div id="voiceStatus" class="voice-status">목록 확인 전입니다.</div><div id="voiceCandidates"></div></div></div></div>
+<div class="modal" id="settingsModal"><div class="dialog"><h2>음성 설정</h2><label for="voiceGender">중국어 음성</label><select id="voiceGender"><option value="female">여성 음성 (후보 1)</option><option value="male">남성 음성 (후보 4)</option></select><p class="sub">여성은 후보 1, 남성은 후보 4를 사용합니다.</p><div id="voiceStatus" class="voice-status">삼성 TTS 음성 목록 확인 중</div><button onclick="saveVoice()">적용</button><button class="cancel" onclick="closeSettings()">닫기</button></div></div>
 <div class="modal" id="modal"><div class="dialog"><h2>내 문장 추가</h2>
 <select id="newcat"><option>기본 회화</option><option>공항</option><option>택시</option><option>호텔</option><option>식당</option><option>쇼핑</option><option>길찾기</option><option>교통</option><option>긴급</option></select>
 <input id="newko" placeholder="한국어 문장"><input id="newzh" placeholder="중국어 간체"><input id="newpron" placeholder="한국어식 발음(선택)">
@@ -52,35 +52,26 @@ function render(){
 function togglePhrase(e,id){if(e.target.closest('button'))return;document.getElementById('p'+id)?.classList.toggle('expanded')}
 function toggleFav(e,id){e.stopPropagation();fav.has(id)?fav.delete(id):fav.add(id);save();render()}
 let chineseVoiceCandidates=[];
-function openSettings(){document.getElementById('voiceGender').value=localStorage.getItem('voiceGender')||'default';document.getElementById('settingsModal').classList.add('show');refreshTtsVoices()}
+function openSettings(){document.getElementById('voiceGender').value=localStorage.getItem('voiceGender')||'female';document.getElementById('settingsModal').classList.add('show');refreshTtsVoices()}
 function closeSettings(){document.getElementById('settingsModal').classList.remove('show')}
-function voiceMappings(){let f=localStorage.getItem('femaleVoiceName')||'미지정',m=localStorage.getItem('maleVoiceName')||'미지정';document.getElementById('voiceMapping').textContent='여성 지정: '+f+'\n남성 지정: '+m}
 function refreshTtsVoices(){
- const status=document.getElementById('voiceStatus'),list=document.getElementById('voiceCandidates');
- status.textContent='삼성 TTS 음성 목록을 읽는 중입니다...';list.innerHTML='';
+ const status=document.getElementById('voiceStatus');
  if(!window.AndroidBridge){status.textContent='Android TTS 연결을 사용할 수 없습니다.';return}
  try{
   const data=JSON.parse(AndroidBridge.getChineseVoices());
-  if(!data.ready){status.textContent='TTS 초기화 전입니다. 잠시 후 설정을 다시 열어 주세요.';return}
-  status.textContent='사용 엔진: '+data.engine+'\n현재 엔진 음성: '+(data.activeVoice||'확인 불가')+'\n중국어 음성 후보: '+data.voices.length+'개';
+  if(!data.ready){status.textContent='TTS 초기화 중입니다. 잠시 후 다시 열어 주세요.';return}
   chineseVoiceCandidates=data.voices||[];
-  if(!chineseVoiceCandidates.length){list.textContent='엔진이 중국어 음성 후보를 제공하지 않았습니다.';return}
-  list.innerHTML=chineseVoiceCandidates.map((v,i)=>'<div class="voice-item"><div class="voice-name">후보 '+(i+1)+': '+esc(v.name)+'</div><div class="voice-meta">언어: '+esc(v.locale)+' · 품질: '+v.quality+' · 네트워크 필요: '+(v.networkRequired?'예':'아니요')+'<br>기능: '+esc((v.features||[]).join(', '))+'</div><button onclick="testChineseVoice('+i+')">이 음성 테스트</button><button data-gender="female" onclick="assignChineseVoice(this.dataset.gender,'+i+')">여성으로 지정</button><button data-gender="male" onclick="assignChineseVoice(this.dataset.gender,'+i+')">남성으로 지정</button></div>').join('');
- }catch(e){status.textContent='음성 목록을 읽지 못했습니다: '+String(e)}
- voiceMappings();
-}
-function testChineseVoice(i){if(window.AndroidBridge)AndroidBridge.testChineseVoice(i)}
-function assignChineseVoice(g,i){
- const v=chineseVoiceCandidates[i];if(!v)return;
- const otherName=localStorage.getItem(g==='male'?'femaleVoiceName':'maleVoiceName');if(otherName===v.name){alert('같은 음성을 남성·여성에 동시에 지정할 수 없습니다. 다른 후보를 선택해 주세요.');return;}localStorage.setItem(g==='male'?'maleVoiceName':'femaleVoiceName',v.name);
- voiceMappings();
- document.getElementById('voiceStatus').textContent=(g==='male'?'남성':'여성')+' 음성으로 지정했습니다: '+v.name+'\n실제 음색은 테스트 음성으로 확인해 주세요.';
+  status.textContent='삼성 TTS 중국어 후보 '+chineseVoiceCandidates.length+'개 확인됨'+
+   (chineseVoiceCandidates.length>=4?'\n여성: 후보 1 · 남성: 후보 4':'\n음성 후보가 4개 미만이라 설정을 확인할 수 없습니다.');
+ }catch(e){status.textContent='음성 목록을 불러오지 못했습니다.'}
 }
 function saveVoice(){
- let g=document.getElementById('voiceGender').value;
- if(g==='male'&&!localStorage.getItem('maleVoiceName')){alert('먼저 음성 후보를 테스트하고 남성으로 지정해 주세요.');return}
- if(g==='female'&&!localStorage.getItem('femaleVoiceName')){alert('먼저 음성 후보를 테스트하고 여성으로 지정해 주세요.');return}
- localStorage.setItem('voiceGender',g);closeSettings()
+ const g=document.getElementById('voiceGender').value;
+ if(chineseVoiceCandidates.length<4){alert('삼성 TTS 중국어 음성 후보가 4개 이상 확인되지 않았습니다.');return}
+ const v=chineseVoiceCandidates[g==='male'?3:0];
+ localStorage.setItem(g==='male'?'maleVoiceName':'femaleVoiceName',v.name);
+ localStorage.setItem('voiceGender',g);
+ closeSettings();
 }
 function speak(e,id){
  e.stopPropagation();let x=all().find(v=>v.id===id);if(!x)return;
