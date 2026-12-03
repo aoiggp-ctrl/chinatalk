@@ -25,7 +25,8 @@ main{padding:0 16px 190px}.count{font-weight:700;margin:18px 4px 14px;font-size:
 <button class="tab" data-tab="recent" onclick="setTab('recent',this)"><b>◷</b>최근</button>
 <button class="tab" onclick="openCustom()"><b>＋</b>내 문장</button>
 </nav>
-<div class="modal" id="settingsModal"><div class="dialog"><h2>음성 설정</h2><label for="voiceGender">중국어 음성 성별</label><select id="voiceGender"><option value="default">기본 음성</option><option value="female">여성 음성</option><option value="male">남성 음성</option></select><p class="sub">기기에 설치된 중국어 음성에 따라 성별 선택이 지원되지 않을 수 있습니다.</p><button onclick="saveVoice()">적용</button><button class="cancel" onclick="closeSettings()">닫기</button></div></div>\n<div class="modal" id="modal"><div class="dialog"><h2>내 문장 추가</h2>
+<div class="modal" id="settingsModal"><div class="dialog"><h2>음성 설정</h2><label for="voiceGender">중국어 음성 성별</label><select id="voiceGender"><option value="default">기본 음성</option><option value="female">여성 음성</option><option value="male">남성 음성</option></select><p class="sub">기기에 설치된 중국어 음성에 따라 성별 선택이 지원되지 않을 수 있습니다.</p><button onclick="saveVoice()">적용</button><button class="cancel" onclick="closeSettings()">닫기</button></div></div>
+<div class="modal" id="modal"><div class="dialog"><h2>내 문장 추가</h2>
 <select id="newcat"><option>기본 회화</option><option>공항</option><option>택시</option><option>호텔</option><option>식당</option><option>쇼핑</option><option>길찾기</option><option>교통</option><option>긴급</option></select>
 <input id="newko" placeholder="한국어 문장"><input id="newzh" placeholder="중국어 간체"><input id="newpron" placeholder="한국어식 발음(선택)">
 <button onclick="addPhrase()">저장</button><button class="cancel" onclick="closeCustom()">취소</button></div></div>
@@ -50,7 +51,10 @@ function render(){
 }
 function togglePhrase(e,id){if(e.target.closest('button'))return;document.getElementById('p'+id)?.classList.toggle('expanded')}
 function toggleFav(e,id){e.stopPropagation();fav.has(id)?fav.delete(id):fav.add(id);save();render()}
-function openSettings(){document.getElementById('voiceGender').value=localStorage.getItem('voiceGender')||'default';document.getElementById('settingsModal').classList.add('show')}\nfunction closeSettings(){document.getElementById('settingsModal').classList.remove('show')}\nfunction saveVoice(){let g=document.getElementById('voiceGender').value;localStorage.setItem('voiceGender',g);if(window.AndroidBridge)AndroidBridge.setVoiceGender(g);closeSettings()}\nfunction speak(e,id){e.stopPropagation();let x=all().find(v=>v.id===id);if(!x)return;recent=[id,...recent.filter(v=>v!==id)].slice(0,30);save();let g=localStorage.getItem('voiceGender')||'default';if(window.AndroidBridge){AndroidBridge.setVoiceGender(g);AndroidBridge.speak(x.zh)}else if('speechSynthesis'in window){let u=new SpeechSynthesisUtterance(x.zh);u.lang='zh-CN';speechSynthesis.speak(u)}}
+function openSettings(){document.getElementById('voiceGender').value=localStorage.getItem('voiceGender')||'default';document.getElementById('settingsModal').classList.add('show')}
+function closeSettings(){document.getElementById('settingsModal').classList.remove('show')}
+function saveVoice(){let g=document.getElementById('voiceGender').value;localStorage.setItem('voiceGender',g);if(window.AndroidBridge)AndroidBridge.setVoiceGender(g);closeSettings()}
+function speak(e,id){e.stopPropagation();let x=all().find(v=>v.id===id);if(!x)return;recent=[id,...recent.filter(v=>v!==id)].slice(0,30);save();let g=localStorage.getItem('voiceGender')||'default';if(window.AndroidBridge){AndroidBridge.setVoiceGender(g);AndroidBridge.speak(x.zh)}else if('speechSynthesis'in window){let u=new SpeechSynthesisUtterance(x.zh);u.lang='zh-CN';speechSynthesis.speak(u)}}
 function openCustom(){document.getElementById('modal').classList.add('show')}
 function closeCustom(){document.getElementById('modal').classList.remove('show')}
 function addPhrase(){let ko=document.getElementById('newko').value.trim(),zh=document.getElementById('newzh').value.trim();if(!ko||!zh){alert('한국어와 중국어 문장을 입력해 주세요.');return}custom.push({id:Date.now(),category:document.getElementById('newcat').value,ko,zh,pron:document.getElementById('newpron').value.trim()});save();['newko','newzh','newpron'].forEach(id=>document.getElementById(id).value='');closeCustom();category='전체';tab='all';render()}
