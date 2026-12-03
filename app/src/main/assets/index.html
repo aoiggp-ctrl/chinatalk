@@ -87,6 +87,7 @@ function speak(e,id){
  recent=[id,...recent.filter(v=>v!==id)].slice(0,30);save();
  let g=localStorage.getItem('voiceGender')||'default';
  let name=g==='male'?(localStorage.getItem('maleVoiceName')||''):g==='female'?(localStorage.getItem('femaleVoiceName')||''):'';
+ if(g!=='default'&&!name){alert('선택한 성별 음성이 아직 지정되지 않았습니다. 음성 설정에서 후보를 테스트하고 지정해 주세요.');openSettings();return}
  if(window.AndroidBridge){AndroidBridge.speak(x.zh,name)}
  else if('speechSynthesis'in window){let u=new SpeechSynthesisUtterance(x.zh);u.lang='zh-CN';speechSynthesis.speak(u)}
 }
