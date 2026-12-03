@@ -1,3 +1,3 @@
-# China Talk
+# Japan Talk 🇯🇵
 
-Android Chinese travel phrasebook app.
+Bright-theme Japanese travel phrasebook Android app, forked in features from China Talk.
