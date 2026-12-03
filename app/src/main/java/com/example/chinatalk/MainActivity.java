@@ -1,4 +1,4 @@
-package com.example.chinatalk;
+package com.example.japantalk;
 
 import android.app.Activity;
 import android.os.Bundle;
