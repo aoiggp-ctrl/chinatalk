@@ -65,14 +65,14 @@ function refreshTtsVoices(){
   status.textContent='사용 엔진: '+data.engine+'\n현재 엔진 음성: '+(data.activeVoice||'확인 불가')+'\n중국어 음성 후보: '+data.voices.length+'개';
   chineseVoiceCandidates=data.voices||[];
   if(!chineseVoiceCandidates.length){list.textContent='엔진이 중국어 음성 후보를 제공하지 않았습니다.';return}
-  list.innerHTML=chineseVoiceCandidates.map((v,i)=>'<div class="voice-item"><div class="voice-name">후보 '+(i+1)+': '+esc(v.name)+'</div><div class="voice-meta">언어: '+esc(v.locale)+' · 품질: '+v.quality+' · 네트워크 필요: '+(v.networkRequired?'예':'아니요')+'<br>기능: '+esc((v.features||[]).join(', '))+'</div><button onclick="testChineseVoice('+i+')">이 음성 테스트</button><button onclick="assignChineseVoice(\'female\','+i+')">여성으로 지정</button><button onclick="assignChineseVoice(\'male\','+i+')">남성으로 지정</button></div>').join('');
+  list.innerHTML=chineseVoiceCandidates.map((v,i)=>'<div class="voice-item"><div class="voice-name">후보 '+(i+1)+': '+esc(v.name)+'</div><div class="voice-meta">언어: '+esc(v.locale)+' · 품질: '+v.quality+' · 네트워크 필요: '+(v.networkRequired?'예':'아니요')+'<br>기능: '+esc((v.features||[]).join(', '))+'</div><button onclick="testChineseVoice('+i+')">이 음성 테스트</button><button data-gender="female" onclick="assignChineseVoice(this.dataset.gender,'+i+')">여성으로 지정</button><button data-gender="male" onclick="assignChineseVoice(this.dataset.gender,'+i+')">남성으로 지정</button></div>').join('');
  }catch(e){status.textContent='음성 목록을 읽지 못했습니다: '+String(e)}
  voiceMappings();
 }
 function testChineseVoice(i){if(window.AndroidBridge)AndroidBridge.testChineseVoice(i)}
 function assignChineseVoice(g,i){
  const v=chineseVoiceCandidates[i];if(!v)return;
- localStorage.setItem(g==='male'?'maleVoiceName':'femaleVoiceName',v.name);
+ const otherName=localStorage.getItem(g==='male'?'femaleVoiceName':'maleVoiceName');if(otherName===v.name){alert('같은 음성을 남성·여성에 동시에 지정할 수 없습니다. 다른 후보를 선택해 주세요.');return;}localStorage.setItem(g==='male'?'maleVoiceName':'femaleVoiceName',v.name);
  voiceMappings();
  document.getElementById('voiceStatus').textContent=(g==='male'?'남성':'여성')+' 음성으로 지정했습니다: '+v.name+'\n실제 음색은 테스트 음성으로 확인해 주세요.';
 }
