@@ -15,7 +15,7 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         tts = new TextToSpeech(this, status -> {
             if (status == TextToSpeech.SUCCESS) {
-                int result = tts.setLanguage(Locale.SIMPLIFIED_CHINESE);
+                int result = tts.setLanguage(Locale.JAPANESE);
                 ttsReady = result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED;
             }
         });
@@ -26,7 +26,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Object() {
             @JavascriptInterface public void speak(String text) {
                 runOnUiThread(() -> {
-                    if (ttsReady && tts != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "china-talk-utterance");
+                    if (ttsReady && tts != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "japan-talk-utterance");
                 });
             }
         }, "AndroidBridge");
